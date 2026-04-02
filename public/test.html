@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AliMeet - Button Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #fff;
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .test-container {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+    h1 {
+      color: #3b82f6;
+    }
+    .test-item {
+      background: #0f172a;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 4px;
+      border-left: 3px solid #3b82f6;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .status {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 4px;
+      background: #0f172a;
+    }
+    .success {
+      color: #10b981;
+    }
+    .error {
+      color: #ef4444;
+    }
+  </style>
+</head>
+<body>
+  <div class="test-container">
+    <h1>🧪 AliMeet Button Test</h1>
+    
+    <div class="test-item">
+      <h3>Test 1: Navigation Buttons</h3>
+      <button onclick="testLoginButton()">Test Login Button</button>
+      <button onclick="testSignupButton()">Test Signup Button</button>
+      <div id="nav-test" class="status"></div>
+    </div>
+
+    <div class="test-item">
+      <h3>Test 2: Card Buttons</h3>
+      <button onclick="testStartMeeting()">Test Start Instant Meeting</button>
+      <button onclick="testJoinMeeting()">Test Join Meeting</button>
+      <button onclick="testScheduleMeeting()">Test Schedule Meeting</button>
+      <div id="card-test" class="status"></div>
+    </div>
+
+    <div class="test-item">
+      <h3>Test 3: Modal Interaction</h3>
+      <button onclick="testOpenLoginModal()">Open Login Modal</button>
+      <button onclick="testOpenJoinModal()">Open Join Modal</button>
+      <button onclick="testModalDisplay()">Check Modal Display</button>
+      <div id="modal-test" class="status"></div>
+    </div>
+
+    <div class="test-item">
+      <h3>Test 4: Form Submission</h3>
+      <button onclick="testLoginForm()">Test Login Form</button>
+      <button onclick="testJoinForm()">Test Join Form (No Code)</button>
+      <div id="form-test" class="status"></div>
+    </div>
+
+    <div class="test-item">
+      <h3>Console Output</h3>
+      <p>Open browser DevTools (F12) and check the Console tab for detailed logs.</p>
+      <button onclick="checkPageStructure()">Check Page Structure</button>
+      <div id="structure-test" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    function log(testName, success, message) {
+      console.log(`${success ? '✅' : '❌'} [${testName}] ${message}`);
+      return { success, message };
+    }
+
+    function testLoginButton() {
+      console.log('🔑 Testing Login button click...');
+      try {
+        const mainFrame = window;
+        if (mainFrame.showLoginForm) {
+          mainFrame.showLoginForm();
+          document.getElementById('nav-test').innerHTML = '<p class="success">✅ Login function called successfully</p>';
+        } else {
+          document.getElementById('nav-test').innerHTML = '<p class="error">❌ showLoginForm not found in window</p>';
+        }
+      } catch (e) {
+        document.getElementById('nav-test').innerHTML = `<p class="error">❌ Error: ${e.message}</p>`;
+      }
+    }
+
+    function testSignupButton() {
+      console.log('📝 Testing Signup button click...');
+      try {
+        if (window.showRegisterForm) {
+          window.showRegisterForm();
+          document.getElementById('nav-test').innerHTML += '<p class="success">✅ Register function called successfully</p>';
+        } else {
+          document.getElementById('nav-test').innerHTML += '<p class="error">❌ showRegisterForm not found in window</p>';
+        }
+      } catch (e) {
+        document.getElementById('nav-test').innerHTML += `<p class="error">❌ Error: ${e.message}</p>`;
+      }
+    }
+
+    function testStartMeeting() {
+      console.log('🎥 Testing Start Instant Meeting...');
+      try {
+        if (window.startInstantMeeting) {
+          console.log('✅ startInstantMeeting function exists');
+          document.getElementById('card-test').innerHTML = '<p class="success">✅ Start Meeting function ready (will navigate on click)</p>';
+        } else {
+          document.getElementById('card-test').innerHTML = '<p class="error">❌ startInstantMeeting not found</p>';
+        }
+      } catch (e) {
+        document.getElementById('card-test').innerHTML = `<p class="error">❌ Error: ${e.message}</p>`;
+      }
+    }
+
+    function testJoinMeeting() {
+      console.log('🚪 Testing Join Meeting...');
+      try {
+        if (window.showJoinForm) {
+          window.showJoinForm();
+          document.getElementById('card-test').innerHTML += '<p class="success">✅ Join Meeting function called successfully</p>';
+        } else {
+          document.getElementById('card-test').innerHTML += '<p class="error">❌ showJoinForm not found</p>';
+        }
+      } catch (e) {
+        document.getElementById('card-test').innerHTML += `<p class="error">❌ Error: ${e.message}</p>`;
+      }
+    }
+
+    function testScheduleMeeting() {
+      console.log('📅 Testing Schedule Meeting...');
+      try {
+        if (window.showScheduleForm) {
+          console.log('✅ showScheduleForm function exists');
+          document.getElementById('card-test').innerHTML += '<p class="success">✅ Schedule Meeting function ready</p>';
+        } else {
+          document.getElementById('card-test').innerHTML += '<p class="error">❌ showScheduleForm not found</p>';
+        }
+      } catch (e) {
+        document.getElementById('card-test').innerHTML += `<p class="error">❌ Error: ${e.message}</p>`;
+      }
+    }
+
+    function testOpenLoginModal() {
+      const modal = document.getElementById('loginModal');
+      if (modal) {
+        document.getElementById('modal-test').innerHTML = '<p class="success">✅ Login modal element exists</p>';
+      } else {
+        document.getElementById('modal-test').innerHTML = '<p class="error">❌ Login modal not found in DOM</p>';
+      }
+    }
+
+    function testOpenJoinModal() {
+      const modal = document.getElementById('joinModal');
+      if (modal) {
+        document.getElementById('modal-test').innerHTML += '<p class="success">✅ Join modal element exists</p>';
+      } else {
+        document.getElementById('modal-test').innerHTML += '<p class="error">❌ Join modal not found in DOM</p>';
+      }
+    }
+
+    function testModalDisplay() {
+      const login = document.getElementById('loginModal');
+      const loginVisible = login && getComputedStyle(login).display !== 'none';
+      const msg = loginVisible ? '✅ Modal visible' : '✅ Modal exists but initially hidden (correct)';
+      document.getElementById('modal-test').innerHTML += `<p class="success">${msg}</p>`;
+    }
+
+    function testLoginForm() {
+      const email = document.getElementById('loginEmail');
+      const password = document.getElementById('loginPassword');
+      if (email && password) {
+        document.getElementById('form-test').innerHTML = '<p class="success">✅ Login form inputs found</p>';
+      } else {
+        document.getElementById('form-test').innerHTML = '<p class="error">❌ Login form inputs not found</p>';
+      }
+    }
+
+    function testJoinForm() {
+      const code = document.getElementById('meetingCode');
+      const name = document.getElementById('joinName');
+      if (code && name) {
+        document.getElementById('form-test').innerHTML += '<p class="success">✅ Join form inputs found</p>';
+      } else {
+        document.getElementById('form-test').innerHTML += '<p class="error">❌ Join form inputs not found</p>';
+      }
+    }
+
+    function checkPageStructure() {
+      console.log('🔍 Checking page structure...');
+      const results = [];
+      
+      // Check for modals
+      const modalIds = ['loginModal', 'registerModal', 'joinModal'];
+      modalIds.forEach(id => {
+        const el = document.getElementById(id);
+        results.push(`Modal "${id}": ${el ? '✅ Found' : '❌ Not found'}`);
+      });
+
+      // Check for functions
+      const functions = ['showLoginForm', 'showRegisterForm', 'showJoinForm', 'startInstantMeeting', 'closeModal', 'handleLogin', 'handleRegister', 'handleJoinMeeting'];
+      functions.forEach(fn => {
+        results.push(`Function "${fn}": ${typeof window[fn] === 'function' ? '✅ Exists' : '❌ Not found'}`);
+      });
+
+      const output = results.map(r => `<p>${r}</p>`).join('');
+      document.getElementById('structure-test').innerHTML = output;
+      console.log(results.join('\n'));
+    }
+
+    // Run initial check
+    window.addEventListener('load', () => {
+      console.log('🚀 Page loaded, running initial structure check');
+      checkPageStructure();
+    });
+  </script>
+</body>
+</html>

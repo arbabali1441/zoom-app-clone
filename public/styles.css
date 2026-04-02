@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Additional project styles: */
+body {
+  background: #0f172a;
+  color: #fff;
+}
+
+/* fallback for fontawesome icons when not loaded */
+.fas, .fa {
+  font-family: 'Font Awesome 6 Free', 'Segoe UI', sans-serif;
+}

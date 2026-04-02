@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AliMeet - Button Functionality Test</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(to bottom right, #0f172a, #1e293b, #0f172a);
+      color: #fff;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      color: #3b82f6;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .section {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      margin-bottom: 20px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 15px 0;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button:active {
+      background: #1e40af;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.visible {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #1e293b;
+      padding: 30px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .close-btn {
+      background: #334155;
+      padding: 5px 15px;
+      font-size: 20px;
+      cursor: pointer;
+      border: none;
+      color: white;
+      border-radius: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      color: #fff;
+      font-family: inherit;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    .console-output {
+      background: #0f172a;
+      padding: 15px;
+      border-radius: 4px;
+      border: 1px solid #334155;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    .log-entry {
+      padding: 3px 0;
+      border-bottom: 1px solid #334155;
+    }
+
+    .success {
+      color: #10b981;
+    }
+
+    .error {
+      color: #ef4444;
+    }
+
+    .info {
+      color: #3b82f6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 AliMeet - Button & Modal Test</h1>
+
+    <div class="section">
+      <h2>Navigation Buttons</h2>
+      <div class="button-group">
+        <button onclick="openLoginModal()">☑️ Open Login</button>
+        <button onclick="openSignupModal()">☑️ Open Signup</button>
+        <button onclick="testAlert()">☑️ Test Alert</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Action Buttons</h2>
+      <div class="button-group">
+        <button onclick="testStartMeeting()">▶️ Start Instant Meeting</button>
+        <button onclick="openJoinModal()">🚪 Open Join</button>
+        <button onclick="testConsoleLog()">📝 Check Console</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Console Output</h2>
+      <button onclick="clearConsole()">Clear Log</button>
+      <div id="console" class="console-output">
+        <div class="log-entry info">💬 Console ready. Click buttons to see logs.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>🔑 Login</span>
+        <button class="close-btn" onclick="closeLoginModal()">✕</button>
+      </div>
+      <form onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label>Email:</label>
+          <input type="email" placeholder="Enter email" required>
+        </div>
+        <div class="form-group">
+          <label>Password:</label>
+          <input type="password" placeholder="Enter password" required>
+        </div>
+        <button type="submit">Login</button>
+        <button type="button" onclick="closeLoginModal()" style="background: #334155; margin-left: 10px;">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div id="signupModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>📝 Sign Up</span>
+        <button class="close-btn" onclick="closeSignupModal()">✕</button>
+      </div>
+      <form onsubmit="handleSignupSubmit(event)">
+        <div class="form-group">
+          <label>Username:</label>
+          <input type="text" placeholder="Enter username" required>
+        </div>
+        <div class="form-group">
+          <label>Email:</label>
+          <input type="email" placeholder="Enter email" required>
+        </div>
+        <div class="form-group">
+          <label>Password:</label>
+          <input type="password" placeholder="Enter password" required>
+        </div>
+        <button type="submit">Sign Up</button>
+        <button type="button" onclick="closeSignupModal()" style="background: #334155; margin-left: 10px;">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Join Modal -->
+  <div id="joinModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>🚪 Join Meeting</span>
+        <button class="close-btn" onclick="closeJoinModal()">✕</button>
+      </div>
+      <form onsubmit="handleJoinSubmit(event)">
+        <div class="form-group">
+          <label>Meeting Code:</label>
+          <input type="text" placeholder="Enter 9-digit code" required>
+        </div>
+        <div class="form-group">
+          <label>Your Name:</label>
+          <input type="text" placeholder="Enter your name" required>
+        </div>
+        <button type="submit">Join</button>
+        <button type="button" onclick="closeJoinModal()" style="background: #334155; margin-left: 10px;">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Console logging
+    function addLog(message, type = 'info') {
+      const console = document.getElementById('console');
+      const entry = document.createElement('div');
+      entry.className = `log-entry ${type}`;
+      entry.innerHTML = `[${new Date().toLocaleTimeString()}] ${message}`;
+      console.appendChild(entry);
+      console.scrollTop = console.scrollHeight;
+    }
+
+    function clearConsole() {
+      const console = document.getElementById('console');
+      console.innerHTML = '<div class="log-entry info">💬 Console cleared.</div>';
+    }
+
+    // Modal functions
+    function openLoginModal() {
+      addLog('✅ Opening Login Modal', 'success');
+      document.getElementById('loginModal').classList.add('visible');
+    }
+
+    function closeLoginModal() {
+      addLog('❌ Closing Login Modal', 'error');
+      document.getElementById('loginModal').classList.remove('visible');
+    }
+
+    function openSignupModal() {
+      addLog('✅ Opening Signup Modal', 'success');
+      document.getElementById('signupModal').classList.add('visible');
+    }
+
+    function closeSignupModal() {
+      addLog('❌ Closing Signup Modal', 'error');
+      document.getElementById('signupModal').classList.remove('visible');
+    }
+
+    function openJoinModal() {
+      addLog('✅ Opening Join Modal', 'success');
+      document.getElementById('joinModal').classList.add('visible');
+    }
+
+    function closeJoinModal() {
+      addLog('❌ Closing Join Modal', 'error');
+      document.getElementById('joinModal').classList.remove('visible');
+    }
+
+    // Form handlers
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      addLog('📤 Login form submitted', 'success');
+      alert('Login submitted (placeholder)');
+    }
+
+    function handleSignupSubmit(event) {
+      event.preventDefault();
+      addLog('📤 Signup form submitted', 'success');
+      alert('Signup submitted (placeholder)');
+    }
+
+    function handleJoinSubmit(event) {
+      event.preventDefault();
+      addLog('📤 Join form submitted', 'success');
+      const code = event.target.elements[0].value;
+      addLog(`Meeting code entered: ${code}`, 'info');
+      alert(`Joining meeting: ${code}`);
+    }
+
+    // Test functions
+    function testStartMeeting() {
+      addLog('🎥 Start Instant Meeting clicked', 'success');
+      addLog('📍 Will navigate to: /instant', 'info');
+      // Uncomment to actually navigate:
+      // window.location.href = '/instant';
+    }
+
+    function testAlert() {
+      addLog('🔔 Alert test clicked', 'info');
+      alert('This is a test alert');
+    }
+
+    function testConsoleLog() {
+      addLog('🔍 Browser console log test', 'info');
+      console.log('This message appears in the browser console (F12)');
+      addLog('📝 Check browser console (F12) for additional messages', 'success');
+    }
+
+    // Initial setup
+    addLog('✅ Test page loaded successfully', 'success');
+    addLog('📋 Click buttons above to test functionality', 'info');
+
+    // Close modals when clicking outside
+    document.addEventListener('click', function(event) {
+      const modals = ['loginModal', 'signupModal', 'joinModal'];
+      modals.forEach(id => {
+        const modal = document.getElementById(id);
+        if (event.target === modal) {
+          modal.classList.remove('visible');
+          addLog(`❌ Modal ${id} closed (clicked outside)`, 'error');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

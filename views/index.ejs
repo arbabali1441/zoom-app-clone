@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A+ Meet - Video Conferencing</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(to bottom right, #0f172a, #1e293b, #0f172a);
+      color: #fff;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    nav {
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+      padding: 1rem 0;
+      box-shadow: 0 10px 15px rgba(0,0,0,0.3);
+    }
+    nav .nav-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    nav .logo {
+      font-size: 24px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    nav .nav-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    nav .nav-buttons button {
+      padding: 8px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      transition: all 0.2s ease;
+      min-width: 90px;
+    }
+    nav .nav-buttons button:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(59, 130, 246, 0.9);
+      color: #fff;
+    }
+    nav .login-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border-color: rgba(255,255,255,0.4);
+    }
+    nav .login-btn:hover {
+      background: rgba(255,255,255,0.19);
+      color: #fff;
+    }
+    nav .signup-btn {
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      color: #fff;
+      border-color: transparent;
+    }
+    nav .signup-btn:hover {
+      background: linear-gradient(135deg, #3b82f6, #1e40af);
+      box-shadow: 0 8px 18px rgba(59,130,246,0.4);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .logo-icon {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .logo-letter {
+      font-size: 28px;
+      font-weight: bold;
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      text-align: center;
+      border-radius: 4px;
+    }
+    .logo-a {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: white;
+    }
+    .logo-m {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+    }
+    .logo-text {
+      background: linear-gradient(135deg, #3b82f6, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    #liveBackground {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: -3;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 20% 20%, rgba(50, 140, 255, 0.20), transparent 40%), radial-gradient(circle at 80% 25%, rgba(16, 185, 129, 0.18), transparent 40%), radial-gradient(circle at 30% 75%, rgba(59, 130, 246, 0.14), transparent 45%);
+      mix-blend-mode: screen;
+    }
+    .bg-wave {
+      position: absolute;
+      left: 50%;
+      width: 180%;
+      height: 180%;
+      transform: translateX(-50%) translateY(-60%);
+      background: linear-gradient(160deg, rgba(15, 23, 42, .45), rgba(15, 23, 42, .12));
+      border-radius: 45%;
+      animation: float 12s ease-in-out infinite;
+      filter: blur(24px);
+      opacity: 0.7;
+    }
+    #wave1 {
+      animation-duration: 18s;
+      animation-delay: 0s;
+      background: linear-gradient(140deg, rgba(59, 130, 246, .4), rgba(56, 189, 248, .16));
+    }
+    #wave2 {
+      animation-duration: 24s;
+      animation-delay: 3s;
+      background: linear-gradient(120deg, rgba(16, 185, 129, .35), rgba(14, 165, 233, .14));
+    }
+    #wave3 {
+      animation-duration: 20s;
+      animation-delay: 6s;
+      background: linear-gradient(110deg, rgba(129, 140, 248, .28), rgba(96, 165, 250, .10));
+    }
+    .starfield {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image:
+        radial-gradient(2px 2px at 20% 15%, rgba(255,255,255,0.8), transparent 50%),
+        radial-gradient(3px 3px at 40% 35%, rgba(255,255,255,0.6), transparent 50%),
+        radial-gradient(1.5px 1.5px at 70% 10%, rgba(255,255,255,0.5), transparent 50%),
+        radial-gradient(2.2px 2.2px at 60% 80%, rgba(255,255,255,0.66), transparent 50%),
+        radial-gradient(1.1px 1.1px at 15% 80%, rgba(255,255,255,0.4), transparent 50%);
+      animation: twinkle 8s linear infinite;
+      opacity: 0.9;
+      mix-blend-mode: screen;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateX(-50%) translateY(-60%) scale(1); }
+      50% { transform: translateX(-50%) translateY(-70%) scale(1.08); }
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.80; }
+      50% { opacity: 0.25; }
+      100% { opacity: 0.80; }
+    }
+    @keyframes float-planets {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+        opacity: 0.3;
+      }
+      25% {
+        transform: translateY(-10px) rotate(2deg);
+        opacity: 0.4;
+      }
+      50% {
+        transform: translateY(-5px) rotate(-1deg);
+        opacity: 0.35;
+      }
+      75% {
+        transform: translateY(-15px) rotate(1deg);
+        opacity: 0.45;
+      }
+    }
+    @keyframes shooting-stars {
+      0% {
+        opacity: 0;
+        transform: translateX(-100px) translateY(-100px) scale(0);
+      }
+      10% {
+        opacity: 1;
+        transform: translateX(0px) translateY(0px) scale(1);
+      }
+      90% {
+        opacity: 1;
+        transform: translateX(200px) translateY(200px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(300px) translateY(300px) scale(0);
+      }
+    }
+
+    @keyframes twinkle-stars {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .twinkling-stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle-stars 4s ease-in-out infinite;
+    }
+
+    .star1 { width: 2px; height: 2px; top: 15%; left: 20%; animation-delay: 0s; }
+    .star2 { width: 1.5px; height: 1.5px; top: 25%; left: 70%; animation-delay: 1s; }
+    .star3 { width: 1px; height: 1px; top: 35%; left: 40%; animation-delay: 2s; }
+    .star4 { width: 2.5px; height: 2.5px; top: 45%; left: 85%; animation-delay: 0.5s; }
+    .star5 { width: 1.2px; height: 1.2px; top: 55%; left: 15%; animation-delay: 1.5s; }
+    .star6 { width: 1.8px; height: 1.8px; top: 65%; left: 60%; animation-delay: 2.5s; }
+    .star7 { width: 1px; height: 1px; top: 75%; left: 30%; animation-delay: 3s; }
+    .star8 { width: 2px; height: 2px; top: 85%; left: 75%; animation-delay: 0.8s; }
+    .hero {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .hero h1 {
+      font-size: 48px;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    .hero p {
+      font-size: 20px;
+      color: #cbd5e1;
+      margin-bottom: 40px;
+    }
+
+    .hero-spotlight {
+      display: flex;
+      justify-content: center;
+      padding: 50px 20px;
+      background: linear-gradient(120deg, rgba(14, 165, 233, 0.18), rgba(59, 130, 246, 0.14));
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 40px;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .hero-spotlight::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -30%;
+      width: 160%;
+      height: 160%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 55%);
+      transform: rotate(30deg);
+      animation: spin-bg 25s linear infinite;
+      z-index: 0;
+    }
+    .spotlight-card {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 16px 35px rgba(0, 0, 0, 0.35);
+      transform-style: preserve-3d;
+      perspective: 1000px;
+      animation: float-spotlight 8s ease-in-out infinite;
+    }
+    .spotlight-card h2 {
+      color: #e0f2fe;
+      font-size: 2.2rem;
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+    .spotlight-card p {
+      color: #cbd5e1;
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+    .spotlight-buttons {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-glow, .btn-outline {
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      border: 1px solid transparent;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.2);
+      transition: all 0.25s ease;
+    }
+    .btn-glow {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: white;
+      box-shadow: 0 8px 28px rgba(59, 130, 246, 0.5);
+    }
+    .btn-glow:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.65);
+    }
+    .btn-outline {
+      background: transparent;
+      color: #38bdf8;
+      border-color: #38bdf8;
+    }
+    .btn-outline:hover {
+      background: rgba(56, 189, 248, 0.15);
+      transform: translateY(-2px);
+    }
+
+    @keyframes float-spotlight {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes spin-bg {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin: 40px 0;
+    }
+    .card {
+      background: #1e293b;
+      padding: 32px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .card:hover {
+      border-color: #3b82f6;
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(59, 130, 246, 0.2);
+    }
+    .card-icon {
+      font-size: 40px;
+      margin-bottom: 16px;
+    }
+    .card h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    .card p {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    .features-section {
+      background: #1e293b;
+      padding: 40px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      margin: 40px 0;
+    }
+    .features-section h2 {
+      text-align: center;
+      font-size: 32px;
+      margin-bottom: 40px;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px;
+    }
+    .feature-item {
+      display: flex;
+      gap: 16px;
+    }
+    .feature-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .feature-text h4 {
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .feature-text p {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal.show {
+      display: flex;
+    }
+    .modal-content {
+      background: #1e293b;
+      padding: 32px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      max-width: 400px;
+      width: 90%;
+    }
+    .modal-content h2 {
+      margin-bottom: 24px;
+      font-size: 24px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 10px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      color: #fff;
+      font-family: inherit;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+    .btn-secondary {
+      background: #334155;
+      color: #fff;
+    }
+    .btn-secondary:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+  <div id="liveBackground" aria-hidden="true">
+    <div class="bg-wave" id="wave1"></div>
+    <div class="bg-wave" id="wave2"></div>
+    <div class="bg-wave" id="wave3"></div>
+    <div class="starfield"></div>
+  </div>
+  <!-- Navigation -->
+  <nav>
+    <div class="container nav-content">
+      <div class="logo">
+        <div class="logo-icon">
+          <span class="logo-letter logo-a">A</span>
+          <span class="logo-letter logo-m">M</span>
+        </div>
+        <span class="logo-text">A+ Meet</span>
+      </div>
+      <div id="userMenu" style="display: none;">
+        <button id="logoutBtn" class="btn-primary" style="width: auto;">Logout</button>
+      </div>
+      <div id="authMenu" class="nav-buttons">
+        <button id="loginBtn" class="login-btn">Login</button>
+        <button id="signupBtn" class="signup-btn">Sign Up</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="login-page">
+    <!-- Twinkling Stars Background -->
+    <div class="twinkling-stars">
+      <div class="star star1"></div>
+      <div class="star star2"></div>
+      <div class="star star3"></div>
+      <div class="star star4"></div>
+      <div class="star star5"></div>
+      <div class="star star6"></div>
+      <div class="star star7"></div>
+      <div class="star star8"></div>
+    </div>
+
+    <section class="split left">
+      <div class="hero-text">
+        <h1>A+ Meet Pro</h1>
+        <p>Secure video conferencing with instant rooms, HD audio/video, and anywhere collaboration. Join teams like a pro—zoom-like UX, fast setup, plus real-time chat and screen sharing.</p>
+        <ul class="pro-list">
+          <li>🔒 Encrypted calls</li>
+          <li>📈 Meeting analytics & attendance</li>
+          <li>🔁 Quick “Start instant meeting”</li>
+          <li>🧑‍🤝‍🧑 Teams and guest access</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="split right">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button id="tabLogin" class="active">Login</button>
+          <button id="tabSignup">Sign Up</button>
+        </div>
+
+        <form id="proLoginForm" class="auth-form">
+          <h2>Login to A+ Meet</h2>
+          <p>Use your account the way zoom professionals do.</p>
+          <div class="form-group">
+            <label for="proLoginEmail">Email</label>
+            <input id="proLoginEmail" type="email" required placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label for="proLoginPassword">Password</label>
+            <input id="proLoginPassword" type="password" required placeholder="********">
+          </div>
+          <button type="submit" class="btn-primary">Continue</button>
+          <div id="proLoginError" class="error-message" aria-live="polite"></div>
+        </form>
+
+        <form id="proSignupForm" class="auth-form hide">
+          <h2>Create your workspace</h2>
+          <p>Create a secure account to host meetings instantly.</p>
+          <div class="form-group">
+            <label for="proSignupName">Full Name</label>
+            <input id="proSignupName" type="text" required placeholder="Ali Ahad">
+          </div>
+          <div class="form-group">
+            <label for="proSignupEmail">Email</label>
+            <input id="proSignupEmail" type="email" required placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label for="proSignupPassword">Password</label>
+            <input id="proSignupPassword" type="password" required placeholder="********">
+          </div>
+          <button type="submit" class="btn-primary">Get Started</button>
+          <div id="proSignupError" class="error-message" aria-live="polite"></div>
+        </form>
+
+        <div class="auth-footnote">Need a room quick? <a href="/instant" class="link">Start instant meeting</a></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Stats Section -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-number">10M+</div>
+          <div class="stat-label">Meetings Hosted</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">500K+</div>
+          <div class="stat-label">Active Users</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">99.9%</div>
+          <div class="stat-label">Uptime</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">24/7</div>
+          <div class="stat-label">Support</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="testimonials-section">
+    <div class="container">
+      <h2>What Our Users Say</h2>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="testimonial-content">
+            "A+ Meet has transformed our remote team collaboration. The HD video quality and screen sharing make it feel like we're in the same room."
+          </div>
+          <div class="testimonial-author">
+            <div class="author-avatar">S</div>
+            <div class="author-info">
+              <div class="author-name">Sarah Johnson</div>
+              <div class="author-title">Product Manager, TechCorp</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-content">
+            "The waiting room feature gives us complete control over who joins our meetings. Perfect for client presentations and sensitive discussions."
+          </div>
+          <div class="testimonial-author">
+            <div class="author-avatar">M</div>
+            <div class="author-info">
+              <div class="author-name">Michael Chen</div>
+              <div class="author-title">CEO, StartupXYZ</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-content">
+            "Easy to use, reliable, and the real-time chat keeps everyone engaged. A+ Meet is our go-to video conferencing solution."
+          </div>
+          <div class="testimonial-author">
+            <div class="author-avatar">E</div>
+            <div class="author-info">
+              <div class="author-name">Emily Rodriguez</div>
+              <div class="author-title">Team Lead, DesignStudio</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero-spotlight">
+    <div class="spotlight-card">
+      <h2>Launch meetings in seconds with A+ Meet</h2>
+      <p>Ultra-fast video calls, secure rooms, and teamwork with a futuristic space UI.</p>
+      <div class="spotlight-buttons">
+        <button class="btn-glow">Start Instant Meeting</button>
+        <button class="btn-outline">Preview Features</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature-showcase">
+    <h2>Advanced Features</h2>
+    <div class="feature-line">
+      <div class="feature-card">
+        <div class="feature-icon">📹</div>
+        <h3>HD Video</h3>
+        <p>Crystal clear video quality</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👥</div>
+        <h3>Group Calls</h3>
+        <p>Up to 100 participants</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Screen Share</h3>
+        <p>Share your screen instantly</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <h3>Chat</h3>
+        <p>Send messages during calls</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Secure</h3>
+        <p>End-to-end encryption</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎙</div>
+        <h3>HD Audio</h3>
+        <p>Noise cancellation</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <h2>Ready to Get Started?</h2>
+        <p>Join millions of users who trust A+ Meet for their video conferencing needs. Start your free meeting today.</p>
+        <div class="cta-buttons">
+          <button id="ctaSignupBtn" class="btn-primary-large">Sign Up Free</button>
+          <button id="ctaInstantBtn" class="btn-secondary-large">Start Instant Meeting</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>Copyright © Arbab Ali</p>
+  </footer>
+
+  <style>
+    .login-page {
+      display: grid;
+      grid-template-columns: 1fr;
+      min-height: calc(100vh - 72px);
+    }
+    .split {
+      padding: 60px 40px;
+      color: #f8fafc;
+    }
+    .left {
+      background: linear-gradient(135deg, #0f172a 0%, #111827 40%, #1e293b 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .left::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(147, 197, 253, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 40% 80%, rgba(236, 72, 153, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 90% 70%, rgba(34, 197, 94, 0.08) 0%, transparent 50%),
+        linear-gradient(180deg, rgba(59, 130, 246, 0.03) 0%, transparent 30%, transparent 70%, rgba(168, 85, 247, 0.02) 100%);
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.8), transparent),
+        radial-gradient(1px 1px at 40px 70px, rgba(255,255,255,0.6), transparent),
+        radial-gradient(3px 3px at 90px 40px, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1.5px 1.5px at 160px 90px, rgba(255,255,255,0.7), transparent),
+        radial-gradient(2.5px 2.5px at 300px 60px, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1px 1px at 250px 120px, rgba(255,255,255,0.9), transparent),
+        radial-gradient(2px 2px at 180px 150px, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1.5px 1.5px at 350px 100px, rgba(255,255,255,0.4), transparent),
+        radial-gradient(3px 3px at 120px 180px, rgba(255,255,255,0.3), transparent),
+        radial-gradient(2px 2px at 280px 200px, rgba(255,255,255,0.7), transparent);
+      animation: twinkle 15s ease-in-out infinite alternate;
+    }
+    .left::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image:
+        radial-gradient(80px 80px at 15% 25%, rgba(59, 130, 246, 0.1), transparent 70%),
+        radial-gradient(60px 60px at 85% 15%, rgba(139, 92, 246, 0.08), transparent 70%),
+        radial-gradient(100px 100px at 70% 75%, rgba(236, 72, 153, 0.06), transparent 70%),
+        radial-gradient(40px 40px at 25% 80%, rgba(34, 197, 94, 0.12), transparent 70%),
+        radial-gradient(90px 90px at 60% 40%, rgba(251, 191, 36, 0.05), transparent 70%),
+        radial-gradient(25px 25px at 10% 60%, rgba(255, 255, 255, 0.15), transparent 70%),
+        radial-gradient(35px 35px at 90% 85%, rgba(147, 197, 253, 0.1), transparent 70%),
+        radial-gradient(50px 50px at 45% 10%, rgba(168, 85, 247, 0.08), transparent 70%),
+        linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.8) 30%, rgba(255, 255, 255, 0.8) 35%, transparent 35%),
+        linear-gradient(135deg, transparent 40%, rgba(255, 255, 255, 0.6) 40%, rgba(255, 255, 255, 0.6) 45%, transparent 45%),
+        linear-gradient(60deg, transparent 50%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0.4) 52%, transparent 52%);
+      animation: float-planets 25s ease-in-out infinite;
+    }
+    .hero-text {
+      position: relative;
+      z-index: 2;
+    }
+    .right {
+      background: #111827;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .hero-text h1 {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 50%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-text p {
+      font-size: 1.15rem;
+      line-height: 1.5;
+      margin-bottom: 24px;
+      color: #e2e8f0;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    .pro-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .pro-list li {
+      margin: 10px 0;
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .auth-card {
+      max-width: 420px;
+      width: 100%;
+      background: #0b1123;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .auth-tabs {
+      display: flex;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      margin-bottom: 18px;
+    }
+    .auth-tabs button {
+      flex: 1;
+      padding: 12px;
+      background: #0f172a;
+      color: #94a3b8;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .auth-tabs button.active {
+      background: #1d4ed8;
+      color: #fff;
+    }
+    .auth-form h2 {
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .auth-form p { color: #9ca3af; margin-bottom: 18px; }
+    .auth-form .form-group { margin-bottom: 14px; }
+    .auth-form label { display: block; margin-bottom: 6px; font-size: 14px; color: #cbd5e1; }
+    .auth-form input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      border-radius: 8px;
+      color: #ffffff;
+      outline: none;
+    }
+    .auth-form input:focus {
+      border-color: #3b82f6;
+    }
+    .auth-form .btn-primary {
+      width: 100%;
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .auth-form .error-message {
+      margin-top: 10px;
+      color: #f87171;
+      font-size: 0.9rem;
+      min-height: 1.1rem;
+    }
+    .hide { display: none; }
+    .auth-footnote {
+      margin-top: 16px;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    .auth-footnote .link {
+      color: #60a5fa;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    @media (min-width: 1024px) {
+      .login-page { grid-template-columns: 1fr 1fr; }
+    }
+
+    .feature-showcase {
+      padding: 36px 20px 50px;
+      background: rgba(15, 23, 42, 0.8);
+      border-top: 1px solid #334155;
+      text-align: center;
+      color: #e2e8f0;
+      z-index: 1;
+      position: relative;
+    }
+    .feature-showcase h2 {
+      font-size: 2rem;
+      margin-bottom: 22px;
+      color: #38bdf8;
+    }
+    .feature-line {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow-x: auto;
+      padding: 20px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .feature-line::-webkit-scrollbar {
+      display: none;
+    }
+    .feature-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 18px;
+      min-width: 160px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
+      transform-style: preserve-3d;
+      perspective: 1000px;
+    }
+    .feature-card:hover {
+      transform: translateY(-10px) rotateX(5deg) rotateY(5deg);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+    }
+    .feature-icon {
+      font-size: 32px;
+      transition: transform 0.3s ease;
+    }
+    .feature-card:hover .feature-icon {
+      transform: scale(1.2) rotate(5deg);
+    }
+    .feature-card h3 {
+      margin: 12px 0 8px;
+      color: #f8fafc;
+      transition: color 0.3s ease;
+    }
+    .feature-card:hover h3 {
+      color: #38bdf8;
+    }
+    .feature-card p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      transition: color 0.3s ease;
+    }
+    .feature-card:hover p {
+      color: #e2e8f0;
+    }
+
+    .site-footer {
+      background: #0f172a;
+      border-top: 1px solid #334155;
+      padding: 14px 20px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+
+  <style>
+    .stats-section {
+      padding: 60px 20px;
+      background: rgba(15, 23, 42, 0.5);
+      border-top: 1px solid #334155;
+      border-bottom: 1px solid #334155;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 40px;
+      max-width: 1000px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .stat-item {
+      padding: 20px;
+    }
+    .stat-number {
+      font-size: 3rem;
+      font-weight: bold;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+    .stat-label {
+      color: #cbd5e1;
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+
+    .testimonials-section {
+      padding: 80px 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    }
+    .testimonials-section h2 {
+      text-align: center;
+      font-size: 2.5rem;
+      color: #f8fafc;
+      margin-bottom: 60px;
+    }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .testimonial-card {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .testimonial-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .testimonial-content {
+      color: #e2e8f0;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .author-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    .author-info {
+      flex: 1;
+    }
+    .author-name {
+      color: #f8fafc;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .author-title {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+      .testimonials-grid {
+        grid-template-columns: 1fr;
+      }
+      .testimonials-section h2 {
+        font-size: 2rem;
+      }
+      .stat-number {
+        font-size: 2.5rem;
+      }
+    }
+  </style>
+
+  <style>
+    .cta-section {
+      padding: 80px 20px;
+      background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #1e40af 100%);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="30" r="1.5" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="70" r="1" fill="rgba(255,255,255,0.1)"/></svg>');
+      opacity: 0.3;
+    }
+    .cta-content {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    .cta-content h2 {
+      font-size: 3rem;
+      color: #ffffff;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    .cta-content p {
+      font-size: 1.3rem;
+      color: #e0e7ff;
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+    .cta-buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-primary-large {
+      padding: 16px 32px;
+      background: #ffffff;
+      color: #1e40af;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+    .btn-primary-large:hover {
+      background: #f8fafc;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+    }
+    .btn-secondary-large {
+      padding: 16px 32px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .btn-secondary-large:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    @media (max-width: 768px) {
+      .cta-content h2 {
+        font-size: 2.2rem;
+      }
+      .cta-content p {
+        font-size: 1.1rem;
+      }
+      .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      .btn-primary-large, .btn-secondary-large {
+        width: 100%;
+        max-width: 300px;
+      }
+    }
+  </style>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content" id="loginModalContent">
+      <h2>Login</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" required>
+        </div>
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+      <button id="loginCancelBtn" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div id="registerModal" class="modal">
+    <div class="modal-content" id="registerModalContent">
+      <h2>Sign Up</h2>
+      <form id="registerForm">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="regUsername" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" required>
+        </div>
+        <div class="form-group">
+          <label>Display Name</label>
+          <input type="text" id="regDisplayName">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" required>
+        </div>
+        <button type="submit" class="btn-primary">Sign Up</button>
+      </form>
+      <button id="registerCancelBtn" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Join Meeting Modal -->
+  <div id="joinModal" class="modal">
+    <div class="modal-content" id="joinModalContent">
+      <h2>Join Meeting</h2>
+      <form id="joinForm">
+        <div class="form-group">
+          <label>Meeting Code</label>
+          <input type="text" id="meetingCode" required placeholder="Enter 9-digit code">
+        </div>
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="joinName" required>
+        </div>
+        <button type="submit" class="btn-primary">Join</button>
+      </form>
+      <button id="joinCancelBtn" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    // CTA button handlers
+    const ctaSignupBtn = document.getElementById('ctaSignupBtn');
+    const ctaInstantBtn = document.getElementById('ctaInstantBtn');
+
+    if (ctaSignupBtn) {
+      ctaSignupBtn.addEventListener('click', () => {
+        showRegisterForm();
+        document.querySelector('.auth-card').scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+
+    if (ctaInstantBtn) {
+      ctaInstantBtn.addEventListener('click', () => {
+        window.location.href = '/instant';
+      });
+    }
+
+    function showLoginForm() {
+      console.log('🔑 Showing login form');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabSignup = document.getElementById('tabSignup');
+      const proLoginForm = document.getElementById('proLoginForm');
+      const proSignupForm = document.getElementById('proSignupForm');
+      if (tabLogin && tabSignup && proLoginForm && proSignupForm) {
+        tabLogin.classList.add('active');
+        tabSignup.classList.remove('active');
+        proLoginForm.classList.remove('hide');
+        proSignupForm.classList.add('hide');
+        proLoginForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function showRegisterForm() {
+      console.log('📝 Showing register form');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabSignup = document.getElementById('tabSignup');
+      const proLoginForm = document.getElementById('proLoginForm');
+      const proSignupForm = document.getElementById('proSignupForm');
+      if (tabLogin && tabSignup && proLoginForm && proSignupForm) {
+        tabSignup.classList.add('active');
+        tabLogin.classList.remove('active');
+        proSignupForm.classList.remove('hide');
+        proLoginForm.classList.add('hide');
+        proSignupForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function showJoinForm() {
+      console.log('🚪 Showing join form');
+      const modal = document.getElementById('joinModal');
+      if (!modal) {
+        console.error('❌ joinModal not found!');
+        return;
+      }
+      modal.classList.add('show');
+      console.log('Modal classes:', modal.className);
+    }
+
+    function showScheduleForm() {
+      alert('Schedule meeting feature coming soon!');
+    }
+
+    function closeModal(modalId) {
+      console.log('❌ Closing modal:', modalId);
+      document.getElementById(modalId).classList.remove('show');
+    }
+
+    function startInstantMeeting() {
+      console.log('🎥 Starting instant meeting');
+      window.location.href = '/instant';
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById('proLoginEmail').value.trim();
+      const password = document.getElementById('proLoginPassword').value.trim();
+      const error = document.getElementById('proLoginError');
+      error.textContent = '';
+
+      if (!email || !password) {
+        error.textContent = 'Email and password are required.';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          error.textContent = data.message || 'Invalid credentials.';
+          return;
+        }
+
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('displayName', data.user?.name || data.user?.username || 'Guest');
+        window.location.href = '/instant';
+      } catch (err) {
+        console.error(err);
+        error.textContent = 'Unexpected error. Please try again.';
+      }
+    }
+
+    async function handleRegister(event) {
+      event.preventDefault();
+      const name = document.getElementById('proSignupName').value.trim();
+      const email = document.getElementById('proSignupEmail').value.trim();
+      const password = document.getElementById('proSignupPassword').value.trim();
+      const error = document.getElementById('proSignupError');
+      error.textContent = '';
+
+      if (!name || !email || !password) {
+        error.textContent = 'All fields are required.';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          error.textContent = data.message || 'Registration failed.';
+          return;
+        }
+
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('displayName', data.user?.name || data.user?.username || 'Guest');
+        window.location.href = '/instant';
+      } catch (err) {
+        console.error(err);
+        error.textContent = 'Unexpected error. Please try again.';
+      }
+    }
+
+    function handleJoinMeeting(event) {
+      event.preventDefault();
+      const code = document.getElementById('meetingCode').value;
+      window.location.href = `/room/${code}`;
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      location.reload();
+    }
+
+    // Close modals when clicking outside
+    document.addEventListener('click', function(event) {
+      ['loginModal', 'registerModal', 'joinModal'].forEach(id => {
+        const modal = document.getElementById(id);
+        if (event.target === modal) {
+          modal.classList.remove('show');
+        }
+      });
+    });
+
+    // Attach event listeners robustly
+    document.addEventListener('DOMContentLoaded', function() {
+      const loginBtn = document.getElementById('loginBtn');
+      const signupBtn = document.getElementById('signupBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const startMeetingCard = document.getElementById('startMeetingCard');
+      const scheduleMeetingCard = document.getElementById('scheduleMeetingCard');
+      const joinMeetingCard = document.getElementById('joinMeetingCard');
+      const loginCancelBtn = document.getElementById('loginCancelBtn');
+      const registerCancelBtn = document.getElementById('registerCancelBtn');
+      const joinCancelBtn = document.getElementById('joinCancelBtn');
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const joinForm = document.getElementById('joinForm');
+      const loginModalContent = document.getElementById('loginModalContent');
+      const registerModalContent = document.getElementById('registerModalContent');
+      const joinModalContent = document.getElementById('joinModalContent');
+
+      const tabLogin = document.getElementById('tabLogin');
+      const tabSignup = document.getElementById('tabSignup');
+      const proLoginForm = document.getElementById('proLoginForm');
+      const proSignupForm = document.getElementById('proSignupForm');
+
+      if (loginBtn) loginBtn.addEventListener('click', showLoginForm);
+      if (signupBtn) signupBtn.addEventListener('click', showRegisterForm);
+      if (logoutBtn) logoutBtn.addEventListener('click', logout);
+      if (startMeetingCard) startMeetingCard.addEventListener('click', startInstantMeeting);
+      if (scheduleMeetingCard) scheduleMeetingCard.addEventListener('click', showScheduleForm);
+      if (joinMeetingCard) joinMeetingCard.addEventListener('click', showJoinForm);
+      if (loginCancelBtn) loginCancelBtn.addEventListener('click', () => closeModal('loginModal'));
+      if (registerCancelBtn) registerCancelBtn.addEventListener('click', () => closeModal('registerModal'));
+      if (joinCancelBtn) joinCancelBtn.addEventListener('click', () => closeModal('joinModal'));
+
+      if (loginForm) loginForm.addEventListener('submit', handleLogin);
+      if (registerForm) registerForm.addEventListener('submit', handleRegister);
+      if (proLoginForm) proLoginForm.addEventListener('submit', handleLogin);
+      if (proSignupForm) proSignupForm.addEventListener('submit', handleRegister);
+      if (joinForm) joinForm.addEventListener('submit', handleJoinMeeting);
+
+
+      if (tabLogin) {
+        tabLogin.addEventListener('click', () => {
+          tabLogin.classList.add('active');
+          tabSignup.classList.remove('active');
+          proLoginForm.classList.remove('hide');
+          proSignupForm.classList.add('hide');
+        });
+      }
+
+      if (tabSignup) {
+        tabSignup.addEventListener('click', () => {
+          tabSignup.classList.add('active');
+          tabLogin.classList.remove('active');
+          proSignupForm.classList.remove('hide');
+          proLoginForm.classList.add('hide');
+        });
+      }
+
+      if (loginModalContent) loginModalContent.addEventListener('click', e => e.stopPropagation());
+      if (registerModalContent) registerModalContent.addEventListener('click', e => e.stopPropagation());
+      if (joinModalContent) joinModalContent.addEventListener('click', e => e.stopPropagation());
+
+      const autoTest = document.createElement('div');
+      autoTest.id = 'pageActionStatus';
+      autoTest.style.marginTop = '15px';
+      autoTest.style.padding = '12px';
+      autoTest.style.background = '#0f172a';
+      autoTest.style.border = '1px solid #334155';
+      autoTest.style.borderRadius = '6px';
+      autoTest.innerHTML = '<strong style="color:#4ade80;">✓</strong> Interaction handlers attached';
+      document.body.prepend(autoTest);
+    });
+  </script>
+</body>
+</html>
